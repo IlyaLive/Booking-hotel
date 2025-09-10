@@ -3,7 +3,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { addBooking } from '../bff/api';
-import { selectRooms, selectUserId, selectUserName } from '../selectors';
+import { selectBookings, selectRooms, selectUserId, selectUserName } from '../selectors';
 import { calculateTotalPrice } from '../utils';
 import styled, { keyframes } from 'styled-components';
 
@@ -13,10 +13,12 @@ const RoomDetailContainer = ({ className }) => {
     const params = useParams();
     const rooms = useSelector(selectRooms);
     const userName = useSelector(selectUserName);
+    const bookings = useSelector(selectBookings);
     const [occupied, setOccupied] = useState(false);
     const [price, setPrice] = useState(0);
     const [isLoading, setIsLoading] = useState(false);
     const [bookingError, setBookingError] = useState(null);
+    const [dateConflictError, setDateConflictError] = useState(null);
     const [bookingSuccess, setBookingSuccess] = useState(false);
 
     const selectedRoom = rooms.find(
@@ -62,24 +64,70 @@ const RoomDetailContainer = ({ className }) => {
         );
     }
 
+    const findBook = bookings.filter(book => book.roomId === selectedRoom.id);
+    const bookDate = findBook.map(({ checkIn, checkOut }) => ({ checkIn, checkOut }));
+
+    // Функция проверки пересечения дат
+    const isDateRangeOccupied = (checkIn, checkOut) => {
+        const newCheckIn = new Date(checkIn);
+        const newCheckOut = new Date(checkOut);
+
+        return bookDate.some(
+            ({ checkIn: existingCheckIn, checkOut: existingCheckOut }) => {
+                const existingStart = new Date(existingCheckIn);
+                const existingEnd = new Date(existingCheckOut);
+
+                // Проверяем пересечение дат
+                return (
+                    (newCheckIn >= existingStart && newCheckIn < existingEnd) ||
+                    (newCheckOut > existingStart && newCheckOut <= existingEnd) ||
+                    (newCheckIn <= existingStart && newCheckOut >= existingEnd)
+                );
+            },
+        );
+    };
+
+    // Проверка в реальном времени
+    useEffect(() => {
+        if (checkIn && checkOut) {
+            if (isDateRangeOccupied(checkIn, checkOut)) {
+                setDateConflictError(
+                    'На выбранные даты уже есть бронирование. Пожалуйста, выберите другие даты.',
+                );
+            } else {
+                setDateConflictError(null);
+            }
+        }
+    }, [checkIn, checkOut, bookDate]);
+
     const onSubmit = async data => {
         setIsLoading(true);
         setBookingError(null);
+        setDateConflictError(null);
         setBookingSuccess(false);
-        setOccupied(true);
+
+        // Проверяем пересечение дат
+        if (isDateRangeOccupied(data.checkIn, data.checkOut)) {
+            setDateConflictError(
+                'На выбранные даты уже есть бронирование. Пожалуйста, выберите другие даты.',
+            );
+            setIsLoading(false);
+            return;
+        }
 
         try {
             const finalData = {
                 ...data,
                 owner: userName,
-                totalPrice: calculateTotalPrice(checkIn, checkOut, price),
-                status: occupied,
+                totalPrice: calculateTotalPrice(data.checkIn, data.checkOut, price),
+                status: true,
                 description: selectedRoom.description,
             };
 
             await dispatch(addBooking(finalData));
 
             setBookingSuccess(true);
+            setOccupied(true);
             reset();
         } catch (err) {
             setBookingError('Ошибка при бронировании. Попробуйте еще раз.');
@@ -140,6 +188,14 @@ const RoomDetailContainer = ({ className }) => {
                                 </ErrorMessage>
                             )}
 
+                            {dateConflictError && (
+                                <ErrorMessage
+                                    style={{ display: 'block', marginBottom: '15px' }}
+                                >
+                                    {dateConflictError}
+                                </ErrorMessage>
+                            )}
+
                             <InputGroup>
                                 <Label>Заезд:</Label>
                                 <Input
@@ -194,7 +250,7 @@ const RoomDetailContainer = ({ className }) => {
                             ) : (
                                 <BookButton
                                     type="submit"
-                                    disabled={occupied || isLoading}
+                                    disabled={occupied || isLoading || dateConflictError}
                                 >
                                     {occupied ? 'Забронировано' : 'Забронировать'}
                                 </BookButton>
@@ -206,6 +262,8 @@ const RoomDetailContainer = ({ className }) => {
         </div>
     );
 };
+
+// Стили остаются без изменений
 
 export const RoomDetail = styled(RoomDetailContainer)`
     margin: 30px auto;
