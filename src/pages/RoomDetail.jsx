@@ -20,7 +20,6 @@ const RoomDetailContainer = ({ className }) => {
     const [bookingError, setBookingError] = useState(null);
     const [dateConflictError, setDateConflictError] = useState(null);
     const [bookingSuccess, setBookingSuccess] = useState(false);
-
     const selectedRoom = rooms.find(
         room => room.id === parseInt(params.id) || room.id === params.id,
     );
@@ -67,14 +66,12 @@ const RoomDetailContainer = ({ className }) => {
     const findBook = bookings.filter(book => book.roomId === selectedRoom.id);
     const bookDate = findBook.map(({ checkIn, checkOut }) => ({ checkIn, checkOut }));
 
-    // Функция проверки пересечения дат
     const isDateRangeOccupied = (checkIn, checkOut) => {
         if (!checkIn || !checkOut) return false;
 
         const newCheckIn = new Date(checkIn);
         const newCheckOut = new Date(checkOut);
 
-        // Проверяем, что дата выезда после даты заезда
         if (newCheckOut <= newCheckIn) return false;
 
         return bookDate.some(
@@ -97,7 +94,6 @@ const RoomDetailContainer = ({ className }) => {
             const checkInDate = new Date(checkIn);
             const checkOutDate = new Date(checkOut);
 
-            // Проверяем, что дата выезда после даты заезда
             if (checkOutDate <= checkInDate) {
                 setDateConflictError('Дата выезда должна быть после даты заезда');
                 return;
