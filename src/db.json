@@ -132,31 +132,19 @@
       "status": false
     },
     {
-      "id": "4828",
+      "id": "089f",
       "roomId": "1",
       "userId": "1",
       "owner": "Илья",
       "description": "Уютный номер с одной кроватью и всеми удобствами",
-      "checkIn": "2025-09-10",
+      "checkIn": "2025-09-11",
       "checkOut": "2025-09-14",
       "guests": 1,
-      "totalPrice": 10000,
-      "status": false
+      "totalPrice": 7500,
+      "status": true
     },
     {
-      "id": "f98a",
-      "roomId": "2",
-      "userId": "1",
-      "owner": "Илья",
-      "description": "Двухместный уютный номер с большими окнами и видом на горы",
-      "checkIn": "2025-09-10",
-      "checkOut": "2025-09-14",
-      "guests": 1,
-      "totalPrice": 12400,
-      "status": false
-    },
-    {
-      "id": "26b2",
+      "id": "6877",
       "roomId": "1",
       "userId": "1",
       "owner": "Илья",
@@ -165,18 +153,18 @@
       "checkOut": "2025-09-21",
       "guests": 1,
       "totalPrice": 15000,
-      "status": false
+      "status": true
     },
     {
-      "id": "12b4",
-      "roomId": "2",
+      "id": "1118",
+      "roomId": "1",
       "userId": "1",
       "owner": "Илья",
-      "description": "Двухместный уютный номер с большими окнами и видом на горы",
-      "checkIn": "2025-09-20",
-      "checkOut": "2025-09-28",
+      "description": "Уютный номер с одной кроватью и всеми удобствами",
+      "checkIn": "2025-09-22",
+      "checkOut": "2025-09-30",
       "guests": 1,
-      "totalPrice": 24800,
+      "totalPrice": 20000,
       "status": true
     }
   ],

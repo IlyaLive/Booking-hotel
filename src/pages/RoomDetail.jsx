@@ -69,8 +69,13 @@ const RoomDetailContainer = ({ className }) => {
 
     // Функция проверки пересечения дат
     const isDateRangeOccupied = (checkIn, checkOut) => {
+        if (!checkIn || !checkOut) return false;
+
         const newCheckIn = new Date(checkIn);
         const newCheckOut = new Date(checkOut);
+
+        // Проверяем, что дата выезда после даты заезда
+        if (newCheckOut <= newCheckIn) return false;
 
         return bookDate.some(
             ({ checkIn: existingCheckIn, checkOut: existingCheckOut }) => {
@@ -90,6 +95,15 @@ const RoomDetailContainer = ({ className }) => {
     // Проверка в реальном времени
     useEffect(() => {
         if (checkIn && checkOut) {
+            const checkInDate = new Date(checkIn);
+            const checkOutDate = new Date(checkOut);
+
+            // Проверяем, что дата выезда после даты заезда
+            if (checkOutDate <= checkInDate) {
+                setDateConflictError('Дата выезда должна быть после даты заезда');
+                return;
+            }
+
             if (isDateRangeOccupied(checkIn, checkOut)) {
                 setDateConflictError(
                     'На выбранные даты уже есть бронирование. Пожалуйста, выберите другие даты.',
@@ -97,6 +111,8 @@ const RoomDetailContainer = ({ className }) => {
             } else {
                 setDateConflictError(null);
             }
+        } else {
+            setDateConflictError(null);
         }
     }, [checkIn, checkOut, bookDate]);
 
@@ -215,6 +231,12 @@ const RoomDetailContainer = ({ className }) => {
                                     type="date"
                                     {...register('checkOut', {
                                         required: 'Дата выезда обязательна',
+                                        validate: value => {
+                                            if (checkIn && value <= checkIn) {
+                                                return 'Дата выезда должна быть после даты заезда';
+                                            }
+                                            return true;
+                                        },
                                     })}
                                     disabled={isLoading || occupied}
                                 />
