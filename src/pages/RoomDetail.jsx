@@ -92,7 +92,6 @@ const RoomDetailContainer = ({ className }) => {
         );
     };
 
-    // Проверка в реальном времени
     useEffect(() => {
         if (checkIn && checkOut) {
             const checkInDate = new Date(checkIn);
@@ -122,7 +121,6 @@ const RoomDetailContainer = ({ className }) => {
         setDateConflictError(null);
         setBookingSuccess(false);
 
-        // Проверяем пересечение дат
         if (isDateRangeOccupied(data.checkIn, data.checkOut)) {
             setDateConflictError(
                 'На выбранные даты уже есть бронирование. Пожалуйста, выберите другие даты.',
